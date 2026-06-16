@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Vocabulary Trainer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e24;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #2a2a35;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: #4dabf7;
+        }
+        .progress {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 25px;
+        }
+        .word-box {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            min-height: 40px;
+            word-wrap: break-word;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        button {
+            background-color: #3b3b4f;
+            color: white;
+            border: 2px solid #565676;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            padding-left: 20px;
+        }
+        button:hover:not(:disabled) {
+            background-color: #4c4c6d;
+            border-color: #4dabf7;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .correct {
+            background-color: #2b8a3e !important;
+            border-color: #51cf66 !important;
+        }
+        .wrong {
+            background-color: #c92a2a !important;
+            border-color: #ff8787 !important;
+        }
+        .result-screen {
+            display: none;
+        }
+        .restart-btn {
+            background-color: #4dabf7;
+            color: #1e1e24;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px 30px;
+            border: none;
+            margin-top: 20px;
+            display: inline-block;
+            border-radius: 8px;
+        }
+        .restart-btn:hover {
+            background-color: #74c0fc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="game-screen">
+        <h1>Travel Vocabulary</h1>
+        <div class="progress" id="progress">Слово 1 з 52</div>
+        <div class="word-box" id="word-to-translate">accommodation</div>
+        <div class="options-grid" id="options-container">
+            <!-- Кнопки сгенерируются кодом -->
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <h1>Тренування завершено!</h1>
+        <p style="font-size: 18px; margin: 20px 0;" id="score-text"></p>
+        <button class="restart-btn" onclick="startGame()">Почати заново (Новий рандом)</button>
+    </div>
+</div>
+
+<script>
+    // Весь твой список слов (52 шт.)
+    const vocabulary = [
+        { eng: "accommodation", ukr: "житло" },
+        { eng: "chambermaid", ukr: "покоївка (у готелі)" },
+        { eng: "bed and breakfast", ukr: "ночівля та сніданок" },
+        { eng: "half-board", ukr: "напівпансіон" },
+        { eng: "full board", ukr: "повний пансіон" },
+        { eng: "all-inclusive", ukr: "все включено" },
+        { eng: "off the beaten track", ukr: "подалі від усього" },
+        { eng: "schedule/time-table", ukr: "розклад" },
+        { eng: "fare", ukr: "вартість проїзду" },
+        { eng: "ticket-office", ukr: "каса" },
+        { eng: "book a ticket", ukr: "забронювати квиток" },
+        { eng: "book in advance", ukr: "забронювати заздалегідь" },
+        { eng: "one way ticket", ukr: "квиток в один бік" },
+        { eng: "return ticket", ukr: "зворотній/туди і назад квиток" },
+        { eng: "get on (the bus, train)", ukr: "сісти (в транспорт)" },
+        { eng: "get off (the bus, train)", ukr: "вийти (з транспорту)" },
+        { eng: "set off", ukr: "вирушити" },
+        { eng: "see smb. off", ukr: "проводжати" },
+        { eng: "run down", ukr: "збити з ніг" },
+        { eng: "run into", ukr: "зіткнутися (з кимось)" },
+        { eng: "run out of smth. (money, petrol)", ukr: "закінчитися" },
+        { eng: "run through", ukr: "швидко переглянути" },
+        { eng: "arrive at the airport", ukr: "прибути в аеропорт" },
+        { eng: "departure", ukr: "відправлення" },
+        { eng: "departure lounge", ukr: "зал очікування" },
+        { eng: "destination", ukr: "місце призначення" },
+        { eng: "jet lag", ukr: "порушення біоритмів організму" },
+        { eng: "flight is canceled/delayed", ukr: "рейс скасовано/відкладено" },
+        { eng: "flight attendant", ukr: "бортпровідник" },
+        { eng: "customs officer", ukr: "митник" },
+        { eng: "go through passport control", ukr: "пройти паспортний контроль" },
+        { eng: "gate", ukr: "вихід до літака (в аеропорту)" },
+        { eng: "land", ukr: "приземлятися" },
+        { eng: "take off", ukr: "злітати" },
+        { eng: "baggage/luggage", ukr: "багаж" },
+        { eng: "check-in", ukr: "зареєструватися, заселитися (у готель)" },
+        { eng: "check out", ukr: "виїхати" },
+        { eng: "check-in desk", ukr: "стійка реєстрації (аеропорт)" },
+        { eng: "fasten one’s seatbelts", ukr: "пристебнути паски безпеки" },
+        { eng: "catch/miss a train", ukr: "сідати/запізнитись на поїзд" },
+        { eng: "carriage/car", ukr: "вагон" },
+        { eng: "change trains", ukr: "пересісти на інший поїзд" },
+        { eng: "taxi rank", ukr: "стоянка таксі" },
+        { eng: "take/catch a taxi", ukr: "взяти таксі" },
+        { eng: "give smb. a lift to", ukr: "підвозити когось" },
+        { eng: "fill up with(petrol)", ukr: "заправитись бензином" },
+        { eng: "traffic jam", ukr: "затор" },
+        { eng: "stuck in traffic", ukr: "застряти в заторі" },
+        { eng: "route", ukr: "маршрут, шлях" },
+        { eng: "commute", ukr: "їздити (на роботу, в школу)" },
+        { eng: "outing", ukr: "екскурсія, поїдка" },
+        { eng: "pedestrian area", ukr: "пішохідна зона" },
+        { eng: "congestion charge", ukr: "плата за в’їзд" },
+        { eng: "fee", ukr: "збір, комісія" },
+        { eng: "attraction", ukr: "пам’ятка, визначне місце" },
+        { eng: "insurance", ukr: "страховка" }
+    ];
+
+    let gameWords = [];
+    let currentIndex = 0;
+    let correctAnswersCount = 0;
+    let isAnswered = false;
+
+    // Функция перемешивания массива
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startGame() {
+        gameWords = shuffle([...vocabulary]); // Полный рандом слов
+        currentIndex = 0;
+        correctAnswersCount = 0;
+        
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        
+        showWord();
+    }
+
+    function showWord() {
+        isAnswered = false;
+        const currentQuestion = gameWords[currentIndex];
+        
+        // Обновляем прогресс и английское слово
+        document.getElementById('progress').innerText = `Слово ${currentIndex + 1} з ${vocabulary.length}`;
+        document.getElementById('word-to-translate').innerText = currentQuestion.eng;
+
+        // Генерируем варианты ответов (1 правильный + 3 случайных)
+        let options = [currentQuestion.ukr];
+        const wrongPool = vocabulary.filter(item => item.ukr !== currentQuestion.ukr);
+        shuffle(wrongPool);
+        
+        for (let i = 0; i < 3; i++) {
+            if(wrongPool[i]) options.push(wrongPool[i].ukr);
+        }
+        
+        shuffle(options); // Перемешиваем кнопки
+
+        // Отрисовка кнопок
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        options.forEach(option => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.onclick = () => checkAnswer(btn, option, currentQuestion.ukr);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedBtn, selectedText, correctText) {
+        if (isAnswered) return; // Защита от повторных кликов
+        isAnswered = true;
+
+        const buttons = document.getElementById('options-container').getElementsByTagName('button');
+
+        if (selectedText === correctText) {
+            selectedBtn.classList.add('correct');
+            correctAnswersCount++;
+        } else {
+            selectedBtn.classList.add('wrong');
+            // Подсвечиваем правильный, чтобы сразу учить
+            for (let btn of buttons) {
+                if (btn.innerText === correctText) {
+                    btn.classList.add('correct');
+                }
+            }
+        }
+
+        // Блокируем кнопки на время паузы
+        for (let btn of buttons) {
+            btn.disabled = true;
+        }
+
+        // Переход к следующему слову через 1.2 секунды
+        setTimeout(() => {
+            currentIndex++;
+            if (currentIndex < gameWords.length) {
+                showWord();
+            } else {
+                showResults();
+            }
+        }, 1200);
+    }
+
+    function showResults() {
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('score-text').innerText = `Правильних відповідей: ${correctAnswersCount} з ${vocabulary.length}`;
+    }
+
+    // Запуск игры при загрузке страницы
+    window.onload = startGame;
+</script>
+
+</body>
+</html>
